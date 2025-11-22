@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Unawkward</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        background: linear-gradient(135deg, #1a2332 0%, #0f1419 100%);
+        color: #f9fafb;
+        padding: 2rem;
+      }
+      
+      .container {
+        width: 100%;
+        max-width: 500px;
+        background: rgba(30, 41, 59, 0.6);
+        border: 1px solid rgba(71, 85, 105, 0.4);
+        border-radius: 24px;
+        padding: 3rem 2.5rem;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        backdrop-filter: blur(10px);
+      }
+      
+      h1 {
+        font-size: 2.5rem;
+        font-weight: 500;
+        text-align: center;
+        margin-bottom: 0.5rem;
+        letter-spacing: -0.5px;
+      }
+      
+      .subtitle {
+        text-align: center;
+        color: #cbd5e1;
+        font-size: 0.95rem;
+        margin-bottom: 2.5rem;
+        font-weight: 400;
+      }
+      
+      .mic-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-bottom: 2.5rem;
+      }
+      
+      #micBtn {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: rgba(30, 41, 59, 0.8);
+        border: 3px solid #5ce1b8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+        box-shadow: 0 0 20px rgba(92, 225, 184, 0.3);
+      }
+      
+      #micBtn:hover {
+        transform: scale(1.05);
+        box-shadow: 0 0 30px rgba(92, 225, 184, 0.5);
+      }
+      
+      #micBtn.recording {
+        background: rgba(92, 225, 184, 0.1);
+        animation: pulse 2s infinite;
+      }
+      
+      @keyframes pulse {
+        0%, 100% { box-shadow: 0 0 20px rgba(92, 225, 184, 0.3); }
+        50% { box-shadow: 0 0 40px rgba(92, 225, 184, 0.6); }
+      }
+      
+      .mic-icon {
+        width: 50px;
+        height: 50px;
+        color: #5ce1b8;
+      }
+      
+      .tap-instruction {
+        margin-top: 1.25rem;
+        font-size: 1rem;
+        color: #e2e8f0;
+        font-weight: 400;
+      }
+      
+      .suggestions-section {
+        background: rgba(15, 23, 42, 0.5);
+        border-radius: 16px;
+        padding: 1.75rem;
+        border: 1px solid rgba(71, 85, 105, 0.3);
+      }
+      
+      .suggestions-section h2 {
+        font-size: 1.1rem;
+        font-weight: 500;
+        margin-bottom: 1rem;
+        color: #f1f5f9;
+      }
+      
+      #suggestions {
+        list-style: none;
+      }
+      
+      #suggestions li {
+        color: #cbd5e1;
+        margin-bottom: 0.65rem;
+        padding-left: 1.25rem;
+        position: relative;
+        font-size: 0.95rem;
+        line-height: 1.5;
+      }
+      
+      #suggestions li:before {
+        content: "•";
+        position: absolute;
+        left: 0;
+        color: #5ce1b8;
+        font-size: 1.2rem;
+      }
+      
+      #suggestions li:last-child {
+        margin-bottom: 0;
+      }
+      
+      .waveform {
+        margin-top: 1.5rem;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        opacity: 0.3;
+      }
+      
+      .waveform-bar {
+        width: 3px;
+        background: #5ce1b8;
+        border-radius: 2px;
+        transition: height 0.3s ease;
+      }
+      
+      .debug-section {
+        margin-top: 2rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid rgba(71, 85, 105, 0.3);
+      }
+      
+      .debug-toggle {
+        background: none;
+        border: 1px solid rgba(71, 85, 105, 0.5);
+        color: #94a3b8;
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 0.85rem;
+        transition: all 0.2s;
+        width: 100%;
+        margin-bottom: 1rem;
+      }
+      
+      .debug-toggle:hover {
+        border-color: #5ce1b8;
+        color: #5ce1b8;
+      }
+      
+      #debugContent {
+        display: none;
+      }
+      
+      #debugContent.visible {
+        display: block;
+      }
+      
+      pre {
+        background: rgba(15, 23, 42, 0.7);
+        padding: 1rem;
+        border-radius: 8px;
+        font-size: 0.75rem;
+        white-space: pre-wrap;
+        color: #cbd5e1;
+        max-height: 200px;
+        overflow-y: auto;
+        border: 1px solid rgba(71, 85, 105, 0.3);
+      }
+      
+      #meter {
+        font-size: 0.85rem;
+        color: #94a3b8;
+        text-align: center;
+        margin-top: 0.5rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Unawkward</h1>
+      <p class="subtitle">A gentle AI wingman for real-life conversations.</p>
+      
+      <div class="mic-container">
+        <button id="micBtn" aria-label="Tap to talk">
+          <svg class="mic-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+            <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+          </svg>
+        </button>
+        <p class="tap-instruction">Tap to talk</p>
+        <div id="meter"></div>
+      </div>
+      
+      <div class="suggestions-section">
+        <h2>Suggestions for you</h2>
+        <ul id="suggestions">
+          <li>Ask how their week is going</li>
+          <li>Share a small story from your day</li>
+          <li>Gently switch to a shared interest</li>
+        </ul>
+        <div class="waveform" id="waveform">
+          <div class="waveform-bar" style="height: 8px;"></div>
+          <div class="waveform-bar" style="height: 16px;"></div>
+          <div class="waveform-bar" style="height: 12px;"></div>
+          <div class="waveform-bar" style="height: 20px;"></div>
+          <div class="waveform-bar" style="height: 24px;"></div>
+          <div class="waveform-bar" style="height: 18px;"></div>
+          <div class="waveform-bar" style="height: 28px;"></div>
+          <div class="waveform-bar" style="height: 22px;"></div>
+          <div class="waveform-bar" style="height: 16px;"></div>
+          <div class="waveform-bar" style="height: 24px;"></div>
+          <div class="waveform-bar" style="height: 20px;"></div>
+          <div class="waveform-bar" style="height: 14px;"></div>
+          <div class="waveform-bar" style="height: 10px;"></div>
+          <div class="waveform-bar" style="height: 16px;"></div>
+          <div class="waveform-bar" style="height: 12px;"></div>
+        </div>
+      </div>
+      
+      <div class="debug-section">
+        <button class="debug-toggle" id="debugToggle">Show Debug Info</button>
+        <div id="debugContent">
+          <pre id="transcript"></pre>
+        </div>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
